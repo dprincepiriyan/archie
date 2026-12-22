@@ -4,7 +4,7 @@ from engine import llm
 from engine.handoff import handoff
 from engine.main import app
 from engine.models import DesignRequest, Features, Requirements
-from engine.rules import design, metrics
+from engine.rules import P, design, metrics, tiered
 
 
 def keys(d):
@@ -95,3 +95,11 @@ def test_prompts_do_not_invent_a_zero_budget(monkeypatch):
         assert f"budget {expected}" in llm.details(r, d)
         assert ("No infrastructure budget set" in handoff(r, d)) == (mrr == 0)
         assert "budget $0" not in handoff(r, d)
+
+
+def test_auth_price_tiers():
+    t = P["auth_tiers"]
+    assert [tiered(10_000, t[c]) for c in t] == [0, 0, 0]  # free tiers
+    assert round(tiered(225_000, t["gcp"])) == 850  # the worked example on Google's pricing page
+    assert round(tiered(3_000_000, t["aws"])) == 495 + 4140 + 6500
+    assert round(tiered(60_000, t["azure"])) == 300

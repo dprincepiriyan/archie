@@ -30,6 +30,12 @@ def metrics(r: Requirements, f: Features) -> Metrics:
     )
 
 
+def tiered(n: float, tiers: list[list[float]]) -> float:
+    """Cost of n units when each [start, price] tier only charges for the units above its start."""
+    ends = [start for start, _ in tiers[1:]] + [n]
+    return sum(max(0, min(n, end) - start) * price for (start, price), end in zip(tiers, ends))
+
+
 def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[Key] = ()) -> Design:
     m = metrics(r, f)
     cloud, comps, warnings = r.cloud, [], []
@@ -137,8 +143,8 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
 
     # --- Always included ---
     mau = r.dau * 3
-    add("auth", "Managed sign-up, login and MFA; never store passwords yourself.", "base",
-        max(0, mau - P["auth_free_mau"]) * P["auth_per_mau"])
+    add("auth", f"Managed sign-up, login and MFA for about {mau:,} monthly users (3× daily); never store passwords yourself.", "base",
+        tiered(mau, P["auth_tiers"][cloud]))
     add("monitoring", f"Alerts when p95 passes {r.p95_ms} ms or errors rise; error tracking with stack traces.", "base",
         P["monitoring_base"] + peak * P["monitoring_per_rps"])
     add("ci_cd", "Tests and deploys on every merge, with one-click rollback.", "base")

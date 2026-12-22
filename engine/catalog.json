@@ -1,5 +1,5 @@
 {
-  "prices_note": "Rough monthly USD list-price ballparks for sizing, not quotes.",
+  "prices_note": "Rough monthly USD list-price ballparks for sizing, not quotes. auth_tiers: [monthly users above, USD per user], from each provider's US list prices on 2026-12-22.",
   "prices": {
     "app_platform": 25,
     "serverless_per_million": 1.2,
@@ -22,8 +22,11 @@
     "jobs_per_worker": 50,
     "realtime_base": 25,
     "realtime_per_dau": 0.002,
-    "auth_free_mau": 10000,
-    "auth_per_mau": 0.0055,
+    "auth_tiers": {
+      "aws": [[10000, 0.0055], [100000, 0.0046], [1000000, 0.00325], [10000000, 0.0025]],
+      "gcp": [[50000, 0.0055], [100000, 0.0046], [1000000, 0.0032], [10000000, 0.0025]],
+      "azure": [[50000, 0.03]]
+    },
     "monitoring_base": 30,
     "monitoring_per_rps": 0.1,
     "secrets": 5
@@ -86,8 +89,8 @@
       "products": {"aws": "Stripe", "gcp": "Stripe", "azure": "Stripe"},
       "cheaper": "Provider fees scale with revenue, not infrastructure."},
     "auth": {"name": "Authentication", "layer": "Security",
-      "products": {"aws": "Amazon Cognito", "gcp": "Firebase Authentication", "azure": "Microsoft Entra External ID"},
-      "cheaper": "Firebase Authentication or Supabase Auth cost far less per user at this scale."},
+      "products": {"aws": "Amazon Cognito (Lite plan)", "gcp": "Firebase Authentication with Identity Platform", "azure": "Microsoft Entra External ID"},
+      "cheaper": "Compare Supabase Auth's per-user price, or self-host Keycloak: no per-user fee, but your team has to run it."},
     "monitoring": {"name": "Monitoring + error tracking", "layer": "Ops",
       "products": {"aws": "CloudWatch + Sentry", "gcp": "Cloud Monitoring + Sentry", "azure": "Azure Monitor + Sentry"},
       "cheaper": "Sample traces and keep logs for fewer days."},
