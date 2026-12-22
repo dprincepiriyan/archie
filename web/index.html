@@ -51,6 +51,13 @@
   </form>
 
   <section id="out" aria-live="polite">
+    <div class="growth">
+      <div class="bar-top"><label for="growth">What if you grow? <output id="growthLabel" for="growth"></output></label>
+        <button type="button" class="ghost" id="growthReset" hidden>Back to my numbers</button></div>
+      <input id="growth" type="range" step="0.05">
+      <div id="growthDiff" class="chips"></div>
+    </div>
+    <p class="note">MRR grows with your users; everything else stays the same. The full plan and prompt keep your own numbers.</p>
     <div class="band" id="figs"></div>
     <ul id="warnings"></ul>
     <div id="diff" class="cto"></div>

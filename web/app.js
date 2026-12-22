@@ -51,16 +51,57 @@ async function post(path, body) {
 const payload = () => ({mode:S.mode, description:S.description, current_stack:S.current_stack,
   requirements:S.requirements, features:S.features, current:S.current, details:S.stale ? null : S.details});
 
-let seq = 0;
+let seq = 0, base = null, growing = false; // base: the design at the user's own numbers
 async function refresh() {
   const mine = ++seq;
   try {
     const {design, prompt} = await post('/api/design', payload());
-    if (mine === seq) render(design, prompt);
-  } catch (e) { if (mine === seq) $('warnings').innerHTML = `<li>${esc(e.message)}</li>`; }
+    if (mine !== seq) return;
+    base = design;
+    growing ? preview() : resetGrowth();
+    renderDetails();
+    $('prompt').textContent = prompt;
+  } catch (e) { if (mine === seq) showError(e); }
+}
+const showError = e => $('warnings').innerHTML = `<li>${esc(e.message)}</li>`;
+
+const users = n => n.toLocaleString('en-US') + ' daily users';
+function label(text) { $('growthLabel').textContent = text; $('growth').setAttribute('aria-valuetext', text); }
+
+function resetGrowth() {
+  growing = false;
+  const at = Math.log10(S.requirements.dau), g = $('growth');
+  g.min = Math.floor(Math.min(2, at)); g.max = Math.ceil(Math.max(6, at)); g.value = at;
+  label(users(S.requirements.dau)); $('growthReset').hidden = true; $('growthDiff').innerHTML = '';
+  render(base);
 }
 
-function render(d, prompt) {
+let inflight = false;
+// one request at a time, always ending on the latest position, so the page keeps updating during a drag
+async function preview() {
+  if (inflight || !base) return;
+  inflight = true;
+  let mine, v;
+  try {
+    do {
+      mine = seq; v = $('growth').value;
+      const r = S.requirements, dau = +(10 ** v).toPrecision(2);
+      const {design} = await post('/api/design', {...payload(), requirements:{...r, dau, mrr:Math.min(1e10, r.mrr * dau / r.dau)}});
+      if (growing && mine === seq) renderGrowth(design, dau);
+    } while (growing && (mine !== seq || v !== $('growth').value));
+  } catch (e) { if (growing) showError(e); } finally { inflight = false; }
+}
+
+function renderGrowth(d, dau) {
+  const had = base.components.map(c => c.key), has = d.components.map(c => c.key);
+  const chips = (cs, other, cls, sign) => cs.filter(c => !other.includes(c.key)).map(c => `<span class="chip ${cls}">${sign} ${esc(c.name)}</span>`).join('');
+  label(users(dau)); $('growthReset').hidden = false;
+  $('growthDiff').innerHTML = `<b>${usd(base.total_usd)} → ${usd(d.total_usd)}/month</b>`
+    + (chips(d.components, had, 'add', '+') + chips(base.components, has, 'remove', '−') || '<span class="note">same components as today</span>');
+  render(d, had);
+}
+
+function render(d, had) {
   const m = d.metrics;
   $('figs').innerHTML = [
     [num(m.peak_rps), 'peak requests / sec'], [num(m.peak_reads)+' / '+num(m.peak_writes), 'reads / writes per sec'],
@@ -76,7 +117,7 @@ function render(d, prompt) {
   const layers = {};
   d.components.forEach(c => (layers[c.layer] ??= []).push(c));
   $('arch').innerHTML = Object.entries(layers).map(([l, cs]) => `<div class="layer"><h3>${esc(l)}</h3><div class="boxes">${cs.map(c =>
-    `<div class="box"><h3>${esc(c.name)}</h3><span class="chips"><span class="chip">${esc(c.product)}</span></span><p>${esc(c.why)}</p>
+    `<div class="box${had && !had.includes(c.key) ? ' new' : ''}"><h3>${esc(c.name)}</h3><span class="chips"><span class="chip">${esc(c.product)}</span></span><p>${esc(c.why)}</p>
      <div class="meta"><span>${esc(c.rule === 'base' ? 'always' : c.rule)}</span><span>${c.monthly_usd ? usd(c.monthly_usd) + '/mo' : 'free tier'}</span></div></div>`).join('')}</div></div>`).join('');
 
   const paid = d.components.filter(c => c.monthly_usd >= 1).sort((a, b) => b.monthly_usd - a.monthly_usd);
@@ -84,9 +125,6 @@ function render(d, prompt) {
   $('costTitle').textContent = `Monthly cost: ${usd(d.total_usd)}` + (m.budget ? ` of ${usd(m.budget)} budget` : '');
   $('costs').innerHTML = paid.map(c => `<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${c.monthly_usd / max * 100}%"></i></div><b>${usd(c.monthly_usd)}</b></div>`).join('')
     + `<div class="row ${m.budget && d.total_usd > m.budget ? 'over' : ''}"><strong>Total</strong><div class="bar"><i style="width:${d.total_usd / max * 100}%"></i></div><b>${usd(d.total_usd)}</b></div>`;
-
-  renderDetails();
-  $('prompt').textContent = prompt;
 }
 
 function renderDetails() {
@@ -105,7 +143,7 @@ function renderDetails() {
 
 let timer;
 function changed() {
-  read();
+  read(); growing = false;
   if (S.details) S.stale = true;
   save();
   clearTimeout(timer); timer = setTimeout(refresh, 150);
@@ -129,6 +167,8 @@ document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('clic
   const p = PRESETS[b.dataset.preset];
   Object.assign(S.requirements, p); Object.keys(p).forEach(k => pin(k, true)); fill(); changed();
 }));
+$('growth').addEventListener('input', () => { growing = true; preview(); });
+$('growthReset').addEventListener('click', () => { resetGrowth(); $('growth').focus(); });
 $('analyze').addEventListener('click', () => busy($('analyze'), 'Reading…', async () => {
   read();
   if (S.description.trim().length < 10) throw new Error('Describe your app in a sentence or two first.');

@@ -29,9 +29,15 @@ body[data-mode=founder] .cto,body[data-mode=cto] .founder{display:none}
 ul{margin:0;padding-left:20px}li{margin:3px 0}
 .band{background:var(--acc);color:#fff;border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
 .band div{display:grid}.band b{font-size:clamp(24px,3vw,34px)}.band span{font-size:13px;opacity:.9}
+#out>.growth{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.growth output{color:var(--acc);font:700 22px "Space Grotesk",Inter,sans-serif}
+.growth input{padding:0;border:0;background:transparent;accent-color:var(--acc)}
+.growth .chips{align-items:center;min-height:30px}
+#growthReset[hidden]{display:block;visibility:hidden}
+.box.new{outline:2px solid var(--acc)}
 #warnings{list-style:none;padding:0;margin-top:12px}
 #warnings li{border-left:4px solid var(--warn);background:var(--mist);padding:8px 12px;border-radius:6px;margin:6px 0}
-#diff{margin-top:12px;display:grid;gap:6px}
+body[data-mode=cto] #diff{margin-top:12px;display:grid;gap:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;background:var(--card)}
 .chip.add{border-color:var(--acc)}.chip.remove{border-color:var(--warn);text-decoration:line-through}

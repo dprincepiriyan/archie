@@ -6,6 +6,8 @@ Two modes:
 - **Founder**: starting from an idea. Cheapest, simplest setup a small team can run, plus an MVP build plan.
 - **CTO**: starting from an existing system. Archie maps your current stack, shows what to add, keep and remove, and writes a migration plan.
 
+Drag the growth slider to see how the architecture and cost change as your users grow.
+
 ## How it works
 
 ```
@@ -59,7 +61,7 @@ ant auth login              # or set ANTHROPIC_API_KEY
 
 Open http://localhost:8000. The architecture, costs and prompt work without credentials; "Read my description" and "Write the full plan" need Claude.
 
-Tests: `.venv/bin/python -m pytest`
+Tests: `.venv/bin/python -m pytest` and `node tests/ui_check.js`
 
 ## Layout
 
@@ -76,4 +78,4 @@ Set `ANTHROPIC_API_KEY` in the host's secret store. The LLM endpoints are limite
 
 ## Next
 
-Growth slider (0 → 1M users), stack comparison, stress tests, interactive diagram, real pricing data, accounts and saved designs, an MCP server on the same engine, and an evaluation set of example apps.
+Stack comparison, stress tests, interactive diagram, real pricing data, accounts and saved designs, an MCP server on the same engine, and an evaluation set of example apps.
