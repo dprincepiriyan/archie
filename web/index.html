@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archie: system design sized to your numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>Archie</b><span>System design sized to your numbers</span></div>
+  <div class="modes" role="radiogroup" aria-label="Who are you?">
+    <button type="button" role="radio" data-mode="founder">Founder</button>
+    <button type="button" role="radio" data-mode="cto">CTO</button>
+  </div>
+</header>
+
+<main>
+  <form id="f" autocomplete="off">
+    <label><span id="descLabel">What are you building?</span>
+      <textarea id="description" rows="5" maxlength="4000"></textarea></label>
+    <label class="cto">Your current stack and pain points
+      <textarea id="current_stack" rows="3" maxlength="2000" placeholder="Django on EC2, one Postgres, no cache. Checkout is slow at peak."></textarea></label>
+    <button type="button" id="analyze">Read my description</button>
+    <ul id="assumptions" class="note"></ul>
+
+    <div class="founder presets"><span>Stage</span>
+      <button type="button" class="ghost" data-preset="prototype">Prototype</button>
+      <button type="button" class="ghost" data-preset="launch">Launch</button>
+      <button type="button" class="ghost" data-preset="growing">Growing</button>
+    </div>
+
+    <fieldset><legend>Numbers</legend><div class="grid">
+      <label>Daily active users<input id="dau" type="number" min="1"></label>
+      <label>Requests per user / day<input id="req_per_user" type="number" min="1"></label>
+      <label>Peak vs average<input id="peak_multiplier" type="number" min="1" step="0.5"></label>
+      <label>Reads per write<input id="read_write_ratio" type="number" min="0"></label>
+      <label>p95 target (ms)<input id="p95_ms" type="number" min="10"></label>
+      <label>Uptime %<select id="uptime"><option>99</option><option>99.5</option><option>99.9</option><option>99.95</option><option>99.99</option></select></label>
+      <label>MRR (USD)<input id="mrr" type="number" min="0"></label>
+      <label>Infra budget, % of MRR<input id="budget_pct" type="number" min="1" max="100"></label>
+      <label>Data per user / month (MB)<input id="mb_per_user_month" type="number" min="0" step="0.1"></label>
+      <label>Team size<input id="team_size" type="number" min="1"></label>
+      <label>Cloud<select id="cloud"><option value="aws">AWS</option><option value="gcp">Google Cloud</option><option value="azure">Azure</option></select></label>
+      <label>Main region<input id="region" placeholder="e.g. India"></label>
+    </div></fieldset>
+
+    <fieldset><legend>Features</legend><div class="checks" id="checks"></div></fieldset>
+  </form>
+
+  <section id="out" aria-live="polite">
+    <div class="band" id="figs"></div>
+    <ul id="warnings"></ul>
+    <div id="diff" class="cto"></div>
+    <h2>Architecture</h2>
+    <div id="arch"></div>
+    <h2 id="costTitle">Monthly cost</h2>
+    <div id="costs"></div>
+    <p class="note">Rough list-price estimates for sizing, not quotes. Check your cloud's pricing calculator.</p>
+
+    <div class="bar-top"><h2>Full plan</h2><button type="button" id="plan">Write the full plan</button></div>
+    <p id="status" role="status" class="note"></p>
+    <div id="details"></div>
+
+    <div class="bar-top"><h2>Prompt for your LLM</h2><button type="button" class="ghost" id="copy">Copy prompt</button></div>
+    <pre id="prompt"></pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

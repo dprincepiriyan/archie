@@ -1,0 +1,69 @@
+"""Archie API: /api/design is instant (rules only); /api/analyze and /api/details call Claude."""
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import anthropic
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
+
+from . import llm, rules
+from .handoff import handoff
+from .models import AnalyzeRequest, DesignRequest
+
+app = FastAPI(title="Archie", description="System design sized to your numbers.")
+
+LLM_CALLS_PER_HOUR = 30
+_hits: dict[str, list[float]] = defaultdict(list)
+
+
+def _limit(request: Request) -> None:
+    # shortcut: in-memory per-IP limit, resets on restart and isn't shared between processes; move to Redis when running more than one
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    hits = [t for t in _hits[ip] if now - t < 3600]
+    if len(hits) >= LLM_CALLS_PER_HOUR:
+        raise HTTPException(429, "Hourly limit reached. Try again later.")
+    _hits[ip] = hits + [now]
+
+
+def _call(fn, *args):
+    try:
+        return fn(*args)
+    except llm.LLMError as e:
+        raise HTTPException(502, str(e))
+    except anthropic.RateLimitError:
+        raise HTTPException(429, "Claude is busy right now. Try again in a minute.")
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        raise HTTPException(500, "The server's Claude credentials are missing or invalid.")
+    except anthropic.APIConnectionError:
+        raise HTTPException(502, "Couldn't reach Claude. Try again.")
+    except anthropic.APIStatusError as e:
+        raise HTTPException(502, f"Claude returned an error ({e.status_code}). Try again.")
+    except TypeError as e:
+        # the SDK raises a plain TypeError when no credentials are configured
+        if "authentication" not in str(e):
+            raise
+        raise HTTPException(500, "The server has no Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.")
+
+
+@app.post("/api/design")
+def design(req: DesignRequest):
+    d = rules.design(req.requirements, req.features, req.mode, req.current)
+    return {"design": d, "prompt": handoff(req, d)}
+
+
+@app.post("/api/analyze")
+def analyze(req: AnalyzeRequest, request: Request):
+    _limit(request)
+    return _call(llm.analyze, req)
+
+
+@app.post("/api/details")
+def details(req: DesignRequest, request: Request):
+    _limit(request)
+    d = rules.design(req.requirements, req.features, req.mode, req.current)
+    return _call(llm.details, req, d)
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).parent.parent / "web", html=True), name="web")
