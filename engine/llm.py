@@ -75,7 +75,7 @@ def details(req: DesignRequest, d: Design) -> Details:
 
 Numbers: {req.requirements.dau:,} DAU, peak {m.peak_rps:,.0f} req/s ({m.peak_reads:,.0f} reads, {m.peak_writes:,.0f} writes),
 p95 {req.requirements.p95_ms} ms, uptime {req.requirements.uptime}%, about {m.storage_gb_year:,.0f} GB new data a year,
-budget ${m.budget:,.0f}/month, team of {req.requirements.team_size}, cloud {req.requirements.cloud}.
+budget {f'${m.budget:,.0f}/month' if m.budget else 'not set'}, team of {req.requirements.team_size}, cloud {req.requirements.cloud}.
 
 Architecture (estimated ${d.total_usd:,.0f}/month):
 {comps}

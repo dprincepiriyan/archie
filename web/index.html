@@ -38,7 +38,7 @@
       <label>Peak vs average<input id="peak_multiplier" type="number" min="1" step="0.5"></label>
       <label>Reads per write<input id="read_write_ratio" type="number" min="0"></label>
       <label>p95 target (ms)<input id="p95_ms" type="number" min="10"></label>
-      <label>Uptime %<select id="uptime"><option>99</option><option>99.5</option><option>99.9</option><option>99.95</option><option>99.99</option></select></label>
+      <label>Uptime %<input id="uptime" type="number" min="90" max="99.999" step="any"></label>
       <label>MRR (USD)<input id="mrr" type="number" min="0"></label>
       <label>Infra budget, % of MRR<input id="budget_pct" type="number" min="1" max="100"></label>
       <label>Data per user / month (MB)<input id="mb_per_user_month" type="number" min="0" step="0.1"></label>

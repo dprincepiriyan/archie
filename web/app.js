@@ -20,6 +20,7 @@ const DEFAULT = {mode:'founder',
 
 let S;
 try { S = JSON.parse(localStorage.getItem('archie')) || DEFAULT; } catch { S = DEFAULT; }
+S.edited ??= []; // ids of inputs the user set, which Claude's guesses must not replace
 const save = () => { try { localStorage.setItem('archie', JSON.stringify(S)); } catch {} };
 
 $('checks').innerHTML = Object.entries(FEAT).map(([k, t]) => `<label><input type="checkbox" id="${k}"> ${t}</label>`).join('');
@@ -36,7 +37,7 @@ function fill() {
 
 function read() {
   S.description = $('description').value; S.current_stack = $('current_stack').value;
-  REQ.forEach(k => { const e = $(k); S.requirements[k] = e.type === 'number' ? +e.value : e.tagName === 'SELECT' && k === 'uptime' ? +e.value : e.value; });
+  REQ.forEach(k => { const e = $(k); S.requirements[k] = e.type === 'number' ? +e.value : e.value; });
   Object.keys(FEAT).forEach(k => S.features[k] = $(k).checked);
   S.features.region = $('region').value;
 }
@@ -115,17 +116,25 @@ async function busy(btn, label, fn) {
   try { await fn(); } catch (e) { $('status').textContent = e.message; } finally { btn.disabled = false; btn.textContent = old; }
 }
 
-$('f').addEventListener('input', changed);
+// clearing a box hands it back to Claude
+function pin(id, on) { S.edited = S.edited.filter(k => k !== id).concat(on ? id : []); }
+$('f').addEventListener('input', e => {
+  if (REQ.includes(e.target.id) || e.target.id in FEAT || e.target.id === 'region') pin(e.target.id, e.target.value !== '');
+  changed();
+});
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
   S.mode = b.dataset.mode; S.details = null; S.stale = false; save(); fill(); refresh();
 }));
 document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-  Object.assign(S.requirements, PRESETS[b.dataset.preset]); fill(); changed();
+  const p = PRESETS[b.dataset.preset];
+  Object.assign(S.requirements, p); Object.keys(p).forEach(k => pin(k, true)); fill(); changed();
 }));
 $('analyze').addEventListener('click', () => busy($('analyze'), 'Reading…', async () => {
   read();
   if (S.description.trim().length < 10) throw new Error('Describe your app in a sentence or two first.');
   const a = await post('/api/analyze', {mode:S.mode, description:S.description, current_stack:S.current_stack});
+  S.edited.forEach(k => { const g = REQ.includes(k) ? 'requirements' : 'features'; a[g][k] = S[g][k]; });
+  if (S.edited.length) a.assumptions.unshift('Kept the values you set, whatever the guesses below say: ' + S.edited.map(k => FEAT[k] || k.replace(/_/g, ' ')).join(', '));
   S.requirements = a.requirements; S.features = a.features; S.current = a.current;
   if (S.details) S.stale = true;
   $('assumptions').innerHTML = a.assumptions.map(s => `<li>${esc(s)}</li>`).join('');

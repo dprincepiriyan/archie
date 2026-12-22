@@ -1,7 +1,9 @@
 from fastapi.testclient import TestClient
 
+from engine import llm
+from engine.handoff import handoff
 from engine.main import app
-from engine.models import Features, Requirements
+from engine.models import DesignRequest, Features, Requirements
 from engine.rules import design, metrics
 
 
@@ -83,3 +85,13 @@ def test_api_design_endpoint():
     body = r.json()
     assert body["design"]["total_usd"] > 0 and "## Your task" in body["prompt"]
     assert TestClient(app).post("/api/design", json={"requirements": {"dau": -5}}).status_code == 422
+
+
+def test_prompts_do_not_invent_a_zero_budget(monkeypatch):
+    monkeypatch.setattr(llm, "_ask", lambda prompt, *_: prompt)
+    for mrr, expected in ((0, "not set"), (5000, "$500/month")):
+        r = DesignRequest(requirements=req(mrr=mrr))
+        d = design(r.requirements, r.features)
+        assert f"budget {expected}" in llm.details(r, d)
+        assert ("No infrastructure budget set" in handoff(r, d)) == (mrr == 0)
+        assert "budget $0" not in handoff(r, d)
