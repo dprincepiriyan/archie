@@ -146,3 +146,9 @@ def test_unusable_claude_answer_is_a_clear_error(monkeypatch):
     monkeypatch.setattr(main, "_calls", [])
     r = TestClient(main.app).post("/api/analyze", json={"description": "a todo app for teams"})
     assert r.status_code == 502 and "cut off" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("region, provider", [("India", "Razorpay"), ("US + india", "Razorpay"), ("Indiana, US", "Stripe"), ("", "Stripe")])
+def test_payment_provider_by_region(region, provider):
+    d = design(req(), Features(payments=True, region=region))
+    assert next(c for c in d.components if c.key == "payments").product == provider

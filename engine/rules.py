@@ -4,6 +4,7 @@ Same input, same output. Each component carries the rule (R1-R18) that added it 
 reason that cites the number behind it.
 """
 import json
+import re
 from math import ceil
 from pathlib import Path
 
@@ -142,7 +143,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
     # --- Business and security (R18) ---
     if f.payments:
         add("payments", "The provider holds card data, so your servers stay out of PCI scope.", "R18", 0,
-            product="Razorpay" if "india" in f.region.lower() else None)
+            product="Razorpay" if re.search(r"\bindia\b", f.region, re.I) else None)
     if f.health_data:
         warnings.append(f"R18: health data. Use only HIPAA-eligible services, sign a BAA with your cloud provider, encrypt at rest and in transit, and audit-log every access.")
     if f.eu_users:
