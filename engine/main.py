@@ -6,6 +6,7 @@ from threading import Lock
 import anthropic
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
 from . import llm, rules
 from .handoff import handoff
@@ -14,28 +15,7 @@ from .models import AnalyzeRequest, DesignRequest
 app = FastAPI(title="Archie", description="System design sized to your numbers.")
 
 MAX_BODY = 1_000_000  # bytes; a design with a full plan is well under this
-
-
-class LimitBody:
-    """Counts bytes as they arrive, so a missing or false Content-Length can't get around it."""
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        size = 0
-
-        async def limited():
-            nonlocal size
-            message = await receive()
-            size += len(message.get("body", b""))
-            if size > MAX_BODY:
-                raise HTTPException(413, "That request is too large.")
-            return message
-
-        await self.app(scope, limited, send)
-
-
-app.add_middleware(LimitBody)
+app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_BODY)
 
 LLM_CALLS_PER_HOUR = 30  # per IP
 LLM_CALLS_PER_DAY = 200  # all visitors together: this is what caps the bill
