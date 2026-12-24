@@ -74,7 +74,7 @@ Tests: `.venv/bin/python -m pytest` and `node tests/ui_check.js`
 
 ## Deploying
 
-Set `ANTHROPIC_API_KEY` in the host's secret store. The LLM endpoints are limited to 30 calls per IP per hour, in memory. Behind a proxy, run uvicorn with `--proxy-headers` so the limit sees real client IPs.
+Set `ANTHROPIC_API_KEY` in the host's secret store. The LLM endpoints are limited to 30 calls per IP per hour and 200 a day in total, in memory; also set a spending limit on the key. Behind a proxy, set `FORWARDED_ALLOW_IPS` to the proxy's addresses so the limit sees real client IPs. Don't use `*`: visitors could then fake their IP.
 
 ## Next
 

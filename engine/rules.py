@@ -13,6 +13,7 @@ CATALOG = json.loads((Path(__file__).parent / "catalog.json").read_text())
 # shortcut: static ballpark list prices, upgrade to the clouds' pricing APIs for real quotes
 P = CATALOG["prices"]
 SEC_PER_MONTH = 2_592_000
+HOT_DB_GB = 2048  # past this much new data a year, old partitions move to the archive
 
 
 def metrics(r: Requirements, f: Features) -> Metrics:
@@ -54,7 +55,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
             "R4", m.avg_rps * SEC_PER_MONTH * P["serverless_per_million"] / 1e6)
     elif peak < 50 and r.team_size <= 3:
         add("app_platform", f"A peak of {peak:.0f} req/s fits one managed service, and a team of {r.team_size} shouldn't spend time running servers.",
-            "R1", P["app_platform"])
+            "R1", P["app_platform"][cloud])
     elif peak <= 2000:
         n = max(2, ceil(peak / P["rps_per_server"]))
         add("load_balancer", f"Spreads {peak:.0f} peak req/s across {n} instances and routes around failed ones.", "R2", P["load_balancer"])
@@ -77,7 +78,8 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
     tier = ("small" if writes < 100 and m.db_gb_year < 100
             else "medium" if writes < 500 and m.db_gb_year < 1000 else "large")
     standby = r.uptime >= 99.9
-    db_cost = P["postgres"][tier] * (2 if standby else 1)
+    db_node = P["postgres"][tier] + min(m.db_gb_year, HOT_DB_GB) * P["db_disk_gb"][cloud]  # instance + disk
+    db_cost = db_node * (2 if standby else 1)
     add("postgres", f"Relational data and transactions: a {tier} instance for {writes:.0f} writes/s and about {m.db_gb_year:,.0f} GB/year"
         + (", with a standby for failover." if standby else "."), "R5", db_cost)
     if writes > 1000:
@@ -86,8 +88,8 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
     if r.read_write_ratio > 5 and reads > 300:
         n = max(1, ceil(reads / P["reads_per_replica"]))
         add("read_replicas", f"{reads:,.0f} reads/s against {writes:,.0f} writes/s: {n} replica(s) take reads off the primary.",
-            "R7", n * P["postgres"][tier])
-    if m.db_gb_year > 2048:
+            "R7", n * db_node)
+    if m.db_gb_year > HOT_DB_GB:
         add("partitioning", f"About {m.db_gb_year / 1024:.1f} TB of new database data a year: partition by time or tenant and archive old partitions.",
             "R8", m.db_gb_year * P["archive_gb"])
     if f.files_media:
@@ -101,8 +103,9 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
         why = (f"A p95 target of {r.p95_ms} ms needs hot reads served from memory." if r.p95_ms < 200
                else f"Reads are {r.read_write_ratio:g}× writes; caching hot reads keeps load off the database.")
         add("cache", why, "R10", P["cache"][size])
-    if f.multi_region_users or f.files_media:
-        egress_gb = m.avg_rps * SEC_PER_MONTH * P["kb_per_request"] / 1e6
+    egress_gb = m.avg_rps * SEC_PER_MONTH * P["kb_per_request"] / 1e6
+    has_cdn = f.multi_region_users or f.files_media
+    if has_cdn:
         why = "Users on several continents get static content and media from a nearby edge." if f.multi_region_users \
             else "Media and static files are served from the edge, close to users and off your servers."
         add("cdn", why, "R11", egress_gb * P["cdn_gb"])
@@ -131,6 +134,10 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
         core = sum(c.monthly_usd for c in comps if c.layer in ("Compute", "Data", "Speed"))
         add("multi_region", f"{r.uptime:g}% allows only {m.downtime_min_month:.1f} min a month, less than a regional outage: run active in 2 regions with replicated data. Expensive.",
             "R16", core * 0.8)
+
+    if not has_cdn:  # no CDN to bill the traffic to: it leaves through the front door, always the first component
+        comps[0].monthly_usd = round(comps[0].monthly_usd + tiered(egress_gb, P["egress_tiers"][cloud]), 2)
+        comps[0].why += f" The cost includes sending about {egress_gb:,.0f} GB a month to users."
 
     # --- Business and security (R18) ---
     if f.payments:

@@ -2,6 +2,7 @@
 from functools import cache
 
 import anthropic
+from pydantic import ValidationError
 
 from .models import Analysis, AnalyzeRequest, Design, DesignRequest, Details
 
@@ -26,17 +27,20 @@ def _client() -> anthropic.Anthropic:
 
 
 def _ask(prompt: str, schema, mode: str, effort: str):
-    resp = _client().beta.messages.parse(
-        model=MODEL,
-        max_tokens=16000,
-        system=SYSTEM + TONE[mode],
-        messages=[{"role": "user", "content": prompt}],
-        output_format=schema,
-        output_config={"effort": effort},
-        # if a safety classifier declines, the API retries on a fallback model in the same call
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    )
+    try:
+        resp = _client().beta.messages.parse(
+            model=MODEL,
+            max_tokens=16000,
+            system=SYSTEM + TONE[mode],
+            messages=[{"role": "user", "content": prompt}],
+            output_format=schema,
+            output_config={"effort": effort},
+            # if a safety classifier declines, the API retries on a fallback model in the same call
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+    except ValidationError:  # parse() raises this for a cut-off answer or a number outside our limits
+        raise LLMError("Claude's answer was cut off or out of range. Try again, or shorten the description.")
     if resp.stop_reason == "refusal":
         raise LLMError("Claude declined to answer this request.")
     if resp.stop_reason == "max_tokens" or resp.parsed_output is None:

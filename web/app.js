@@ -149,9 +149,9 @@ function changed() {
   clearTimeout(timer); timer = setTimeout(refresh, 150);
 }
 
-async function busy(btn, label, fn) {
-  const old = btn.textContent; btn.disabled = true; btn.textContent = label; $('status').textContent = '';
-  try { await fn(); } catch (e) { $('status').textContent = e.message; } finally { btn.disabled = false; btn.textContent = old; }
+async function busy(btn, status, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label; status.textContent = '';
+  try { await fn(); } catch (e) { status.textContent = e.message; } finally { btn.disabled = false; btn.textContent = old; }
 }
 
 // clearing a box hands it back to Claude
@@ -169,7 +169,7 @@ document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('clic
 }));
 $('growth').addEventListener('input', () => { growing = true; preview(); });
 $('growthReset').addEventListener('click', () => { resetGrowth(); $('growth').focus(); });
-$('analyze').addEventListener('click', () => busy($('analyze'), 'Reading…', async () => {
+$('analyze').addEventListener('click', () => busy($('analyze'), $('analyzeStatus'), 'Reading…', async () => {
   read();
   if (S.description.trim().length < 10) throw new Error('Describe your app in a sentence or two first.');
   const a = await post('/api/analyze', {mode:S.mode, description:S.description, current_stack:S.current_stack});
@@ -180,9 +180,12 @@ $('analyze').addEventListener('click', () => busy($('analyze'), 'Reading…', as
   $('assumptions').innerHTML = a.assumptions.map(s => `<li>${esc(s)}</li>`).join('');
   save(); fill(); refresh();
 }));
-$('plan').addEventListener('click', () => busy($('plan'), 'Writing… (about a minute)', async () => {
+$('plan').addEventListener('click', () => busy($('plan'), $('status'), 'Writing… (about a minute)', async () => {
   read();
-  S.details = await post('/api/details', {...payload(), details:null}); S.stale = false;
+  const inputs = () => JSON.stringify({...payload(), details:null}), sent = inputs(), mode = S.mode;
+  const plan = await post('/api/details', JSON.parse(sent));
+  if (S.mode !== mode) throw new Error('You switched mode while this plan was being written, so it was dropped. Write it again.');
+  S.details = plan; S.stale = inputs() !== sent;
   save(); refresh();
 }));
 $('copy').addEventListener('click', async () => {

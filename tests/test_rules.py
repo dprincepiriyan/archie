@@ -1,9 +1,12 @@
+from types import SimpleNamespace
+
+import pytest
 from fastapi.testclient import TestClient
 
-from engine import llm
+from engine import llm, main
 from engine.handoff import handoff
 from engine.main import app
-from engine.models import DesignRequest, Features, Requirements
+from engine.models import Analysis, DesignRequest, Features, Requirements
 from engine.rules import P, design, metrics, tiered
 
 
@@ -103,3 +106,43 @@ def test_auth_price_tiers():
     assert round(tiered(225_000, t["gcp"])) == 850  # the worked example on Google's pricing page
     assert round(tiered(3_000_000, t["aws"])) == 495 + 4140 + 6500
     assert round(tiered(60_000, t["azure"])) == 300
+
+
+def test_traffic_and_disk_are_always_charged():  # 60,000 GB a month sent
+    big = req(dau=1_000_000, req_per_user=100, mb_per_user_month=0.4)
+    front = design(big, Features()).components[0]
+    assert front.key == "load_balancer" and "60,000 GB" in front.why
+    assert round(front.monthly_usd) == 50 + round(10140 * .09 + 40960 * .085 + 8800 * .07)
+    cdn = design(big, Features(files_media=True)).components
+    assert cdn[0].monthly_usd == 50 and any(c.key == "cdn" for c in cdn)
+    small, large = (next(c.monthly_usd for c in design(req(dau=10_000, mb_per_user_month=mb), Features()).components
+                         if c.key == "postgres") for mb in (0, 0.8))
+    assert round(large - small, 2) == round(93.75 * .115, 2)
+
+
+@pytest.fixture
+def calls(monkeypatch):
+    monkeypatch.setattr(main, "_calls", [])
+    monkeypatch.setattr(llm, "details", lambda *_: {})
+    return lambda: TestClient(main.app).post("/api/details", json={}).status_code
+
+
+def test_hourly_limit_per_ip(calls):
+    assert [calls() for _ in range(31)] == [200] * 30 + [429]
+
+
+def test_daily_limit_covers_all_ips(calls, monkeypatch):
+    now = main.time.time()
+    main._calls.extend((now - 7200, f"ip{i}") for i in range(199))
+    assert [calls(), calls()] == [200, 429]
+    monkeypatch.setattr(main.time, "time", lambda: now + 86400)
+    assert calls() == 200
+
+
+def test_unusable_claude_answer_is_a_clear_error(monkeypatch):
+    def parse(**_):
+        return Analysis.model_validate_json('{"features": {')
+    monkeypatch.setattr(llm, "_client", lambda: SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse))))
+    monkeypatch.setattr(main, "_calls", [])
+    r = TestClient(main.app).post("/api/analyze", json={"description": "a todo app for teams"})
+    assert r.status_code == 502 and "cut off" in r.json()["detail"]

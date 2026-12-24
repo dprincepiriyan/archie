@@ -25,6 +25,7 @@ button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .presets{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.presets span{font-weight:600;font-size:14px}
 body[data-mode=founder] .cto,body[data-mode=cto] .founder{display:none}
+#analyzeStatus{margin:0}
 .note{color:var(--mute);font-size:14px}
 ul{margin:0;padding-left:20px}li{margin:3px 0}
 .band{background:var(--acc);color:#fff;border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}

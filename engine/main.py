@@ -1,7 +1,7 @@
 """Archie API: /api/design is instant (rules only); /api/analyze and /api/details call Claude."""
 import time
-from collections import defaultdict
 from pathlib import Path
+from threading import Lock
 
 import anthropic
 from fastapi import FastAPI, HTTPException, Request
@@ -13,18 +13,23 @@ from .models import AnalyzeRequest, DesignRequest
 
 app = FastAPI(title="Archie", description="System design sized to your numbers.")
 
-LLM_CALLS_PER_HOUR = 30
-_hits: dict[str, list[float]] = defaultdict(list)
+LLM_CALLS_PER_HOUR = 30  # per IP
+LLM_CALLS_PER_DAY = 200  # all visitors together: this is what caps the bill
+_calls: list[tuple[float, str]] = []
+_calls_lock = Lock()
 
 
 def _limit(request: Request) -> None:
-    # shortcut: in-memory per-IP limit, resets on restart and isn't shared between processes; move to Redis when running more than one
+    # shortcut: in-memory limits, reset on restart and aren't shared between processes; move to Redis when running more than one
     ip = request.client.host if request.client else "unknown"
     now = time.time()
-    hits = [t for t in _hits[ip] if now - t < 3600]
-    if len(hits) >= LLM_CALLS_PER_HOUR:
-        raise HTTPException(429, "Hourly limit reached. Try again later.")
-    _hits[ip] = hits + [now]
+    with _calls_lock:
+        _calls[:] = [c for c in _calls if now - c[0] < 86400]
+        if len(_calls) >= LLM_CALLS_PER_DAY:
+            raise HTTPException(429, "Archie has used up today's Claude calls. The architecture, costs and prompt still work.")
+        if sum(who == ip and now - t < 3600 for t, who in _calls) >= LLM_CALLS_PER_HOUR:
+            raise HTTPException(429, "Hourly limit reached. Try again later.")
+        _calls.append((now, ip))
 
 
 def _call(fn, *args):

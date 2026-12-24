@@ -1,7 +1,7 @@
 {
-  "prices_note": "Rough monthly USD list-price ballparks for sizing, not quotes. auth_tiers: [monthly users above, USD per user], from each provider's US list prices on 2026-12-22.",
+  "prices_note": "Rough monthly USD list-price ballparks for sizing, not quotes. auth_tiers and egress_tiers: [monthly users or GB above, USD each], from each provider's US list prices in December 2026.",
   "prices": {
-    "app_platform": 25,
+    "app_platform": {"aws": 55, "gcp": 25, "azure": 25},
     "serverless_per_million": 1.2,
     "load_balancer": 25,
     "rps_per_server": 250,
@@ -10,6 +10,7 @@
     "node": 70,
     "cluster": 75,
     "postgres": {"small": 30, "medium": 250, "large": 900},
+    "db_disk_gb": {"aws": 0.115, "gcp": 0.17, "azure": 0.115},
     "reads_per_replica": 3000,
     "distributed_per_million_writes": 1.25,
     "archive_gb": 0.004,
@@ -17,6 +18,11 @@
     "cache": {"small": 15, "medium": 150, "large": 600},
     "cdn_gb": 0.085,
     "kb_per_request": 20,
+    "egress_tiers": {
+      "aws": [[100, 0.09], [10240, 0.085], [51200, 0.07], [153600, 0.05]],
+      "gcp": [[1, 0.12], [1024, 0.11], [10240, 0.08]],
+      "azure": [[100, 0.087], [10335, 0.083], [51295, 0.07], [153695, 0.05]]
+    },
     "search": 200,
     "queue": 5,
     "jobs_per_worker": 50,
@@ -34,14 +40,14 @@
   "eu_region": {"aws": "eu-central-1 (Frankfurt)", "gcp": "europe-west3 (Frankfurt)", "azure": "Germany West Central"},
   "components": {
     "app_platform": {"name": "Managed app platform", "layer": "Compute",
-      "products": {"aws": "AWS App Runner", "gcp": "Cloud Run", "azure": "Azure Container Apps"},
-      "cheaper": "It's already the cheapest compute option."},
+      "products": {"aws": "Amazon ECS Express Mode", "gcp": "Cloud Run", "azure": "Azure Container Apps"},
+      "cheaper": "Run a smaller container size."},
     "serverless": {"name": "Serverless functions", "layer": "Compute",
       "products": {"aws": "AWS Lambda + API Gateway", "gcp": "Cloud Run functions", "azure": "Azure Functions"},
       "cheaper": "Cache responses so fewer requests reach the functions."},
     "load_balancer": {"name": "Load balancer", "layer": "Edge",
       "products": {"aws": "Application Load Balancer", "gcp": "Cloud Load Balancing", "azure": "Azure Application Gateway"},
-      "cheaper": "Use the managed app platform's built-in load balancing instead."},
+      "cheaper": "Most of this is data sent to users: put a CDN in front, and compress and cache responses."},
     "app_servers": {"name": "Stateless app servers (autoscaling)", "layer": "Compute",
       "products": {"aws": "ECS on Fargate", "gcp": "Cloud Run", "azure": "Azure Container Apps"},
       "cheaper": "Use reserved or spot capacity, or scale to fewer, larger instances."},
