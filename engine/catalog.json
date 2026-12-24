@@ -71,7 +71,7 @@
       "products": {"aws": "Amazon S3", "gcp": "Cloud Storage", "azure": "Azure Blob Storage"},
       "cheaper": "Move old files to an infrequent-access tier, or use Cloudflare R2 to avoid egress fees."},
     "cache": {"name": "Cache", "layer": "Speed",
-      "products": {"aws": "ElastiCache for Redis", "gcp": "Memorystore for Redis", "azure": "Azure Cache for Redis"},
+      "products": {"aws": "ElastiCache for Redis", "gcp": "Memorystore for Redis", "azure": "Azure Managed Redis"},
       "cheaper": "Use a smaller node, or Upstash serverless Redis at low traffic."},
     "cdn": {"name": "CDN", "layer": "Edge",
       "products": {"aws": "Amazon CloudFront", "gcp": "Cloud CDN", "azure": "Azure Front Door"},
