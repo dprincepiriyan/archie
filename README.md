@@ -4,7 +4,7 @@ System design sized to your numbers. Describe an app, set its traffic, users, p9
 
 Two modes:
 - **Founder**: starting from an idea. Cheapest, simplest setup a small team can run, plus an MVP build plan.
-- **CTO**: starting from an existing system. Archie maps your current stack, shows what to add, keep and remove, and writes a migration plan.
+- **CTO** (hidden for now, see [Run it](#run-it)): starting from an existing system. Archie maps your current stack, shows what to add, keep and remove, and writes a migration plan.
 
 Drag the growth slider to see how the architecture and cost change as your users grow.
 
@@ -58,7 +58,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn engine.main:app --reload
 ```
 
-Open http://localhost:8000. The architecture, costs and prompt work without credentials. "Read my description" and "Write the full plan" need Claude and are switched off for now: to use them, set `LLM_ENABLED = True` in `engine/main.py`, then run `ant auth login` or set `ANTHROPIC_API_KEY`.
+Open http://localhost:8000. The architecture, costs and prompt work without credentials. "Read my description", "Write the full plan" and CTO mode need Claude, and are switched off and hidden for now: to use them, set `LLM_ENABLED = True` in `engine/main.py`, then run `ant auth login` or set `ANTHROPIC_API_KEY`.
 
 Tests: `.venv/bin/python -m pytest` and `node tests/ui_check.js`
 

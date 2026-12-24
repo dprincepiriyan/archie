@@ -171,4 +171,4 @@ def test_claude_is_off_even_with_a_key(monkeypatch):
     for path in ("/api/analyze", "/api/details"):
         r = c.post(path, json={"description": "a todo app for teams"})
         assert r.status_code == 503 and "switched off" in r.json()["detail"]
-    assert c.post("/api/design", json={}).status_code == 200
+    assert c.post("/api/design", json={}).json()["llm"] is False  # the page hides what needs Claude

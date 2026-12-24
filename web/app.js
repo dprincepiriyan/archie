@@ -55,8 +55,10 @@ let seq = 0, base = null, growing = false; // base: the design at the user's own
 async function refresh() {
   const mine = ++seq;
   try {
-    const {design, prompt} = await post('/api/design', payload());
+    const {design, prompt, llm} = await post('/api/design', payload());
     if (mine !== seq) return;
+    document.body.dataset.llm = llm; // shows or hides everything that needs Claude
+    if (!llm && S.mode === 'cto') return setMode('founder');
     base = design;
     growing ? preview() : resetGrowth();
     renderDetails();
@@ -160,9 +162,8 @@ $('f').addEventListener('input', e => {
   if (REQ.includes(e.target.id) || e.target.id in FEAT || e.target.id === 'region') pin(e.target.id, e.target.value !== '');
   changed();
 });
-document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
-  S.mode = b.dataset.mode; S.details = null; S.stale = false; save(); fill(); refresh();
-}));
+function setMode(mode) { S.mode = mode; S.details = null; S.stale = false; save(); fill(); refresh(); }
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
   const p = PRESETS[b.dataset.preset];
   Object.assign(S.requirements, p); Object.keys(p).forEach(k => pin(k, true)); fill(); changed();

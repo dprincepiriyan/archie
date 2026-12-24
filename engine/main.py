@@ -62,7 +62,7 @@ def _call(fn, *args):
 @app.post("/api/design")
 def design(req: DesignRequest):
     d = rules.design(req.requirements, req.features, req.mode, req.current)
-    return {"design": d, "prompt": handoff(req, d)}
+    return {"design": d, "prompt": handoff(req, d), "llm": LLM_ENABLED}
 
 
 @app.post("/api/analyze")

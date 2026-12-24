@@ -11,7 +11,7 @@
 <body>
 <header>
   <div class="brand"><b>Archie</b><span>System design sized to your numbers</span></div>
-  <div class="modes" role="radiogroup" aria-label="Who are you?">
+  <div class="modes llm" role="radiogroup" aria-label="Who are you?">
     <button type="button" role="radio" data-mode="founder">Founder</button>
     <button type="button" role="radio" data-mode="cto">CTO</button>
   </div>
@@ -23,9 +23,9 @@
       <textarea id="description" rows="5" maxlength="4000"></textarea></label>
     <label class="cto">Your current stack and pain points
       <textarea id="current_stack" rows="3" maxlength="2000" placeholder="Django on EC2, one Postgres, no cache. Checkout is slow at peak."></textarea></label>
-    <button type="button" id="analyze">Read my description</button>
-    <p id="analyzeStatus" role="status" class="note"></p>
-    <ul id="assumptions" class="note"></ul>
+    <button type="button" id="analyze" class="llm">Read my description</button>
+    <p id="analyzeStatus" role="status" class="note llm"></p>
+    <ul id="assumptions" class="note llm"></ul>
 
     <div class="founder presets"><span>Stage</span>
       <button type="button" class="ghost" data-preset="prototype">Prototype</button>
@@ -58,7 +58,7 @@
       <input id="growth" type="range" step="0.05">
       <div id="growthDiff" class="chips"></div>
     </div>
-    <p class="note">MRR grows with your users; everything else stays the same. The full plan and prompt keep your own numbers.</p>
+    <p class="note">MRR grows with your users; everything else stays the same. Your saved numbers and prompt don't change.</p>
     <div class="band" id="figs"></div>
     <ul id="warnings"></ul>
     <div id="diff" class="cto"></div>
@@ -68,9 +68,9 @@
     <div id="costs"></div>
     <p class="note">Rough list-price estimates for sizing, not quotes. Check your cloud's pricing calculator.</p>
 
-    <div class="bar-top"><h2>Full plan</h2><button type="button" id="plan">Write the full plan</button></div>
-    <p id="status" role="status" class="note"></p>
-    <div id="details"></div>
+    <div class="bar-top llm"><h2>Full plan</h2><button type="button" id="plan">Write the full plan</button></div>
+    <p id="status" role="status" class="note llm"></p>
+    <div id="details" class="llm"></div>
 
     <div class="bar-top"><h2>Prompt for your LLM</h2><button type="button" class="ghost" id="copy">Copy prompt</button></div>
     <pre id="prompt"></pre>
