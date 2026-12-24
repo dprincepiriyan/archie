@@ -152,3 +152,11 @@ def test_unusable_claude_answer_is_a_clear_error(monkeypatch):
 def test_payment_provider_by_region(region, provider):
     d = design(req(), Features(payments=True, region=region))
     assert next(c for c in d.components if c.key == "payments").product == provider
+
+
+def test_oversized_request_is_rejected():
+    c = TestClient(main.app)
+    size = lambda n: c.post("/api/design", json={"features": {"region": "a" * n}}).status_code
+    assert [size(900_000), size(main.MAX_BODY)] == [200, 413]
+    chunks = (b"a" * 100_000 for _ in range(20))  # streamed, so no Content-Length
+    assert c.post("/api/design", content=chunks, headers={"Content-Type": "application/json"}).status_code == 413
