@@ -55,11 +55,10 @@ Always included: auth, monitoring, CI/CD, secrets manager, backups. Products are
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-ant auth login              # or set ANTHROPIC_API_KEY
 .venv/bin/uvicorn engine.main:app --reload
 ```
 
-Open http://localhost:8000. The architecture, costs and prompt work without credentials; "Read my description" and "Write the full plan" need Claude.
+Open http://localhost:8000. The architecture, costs and prompt work without credentials. "Read my description" and "Write the full plan" need Claude and are switched off for now: to use them, set `LLM_ENABLED = True` in `engine/main.py`, then run `ant auth login` or set `ANTHROPIC_API_KEY`.
 
 Tests: `.venv/bin/python -m pytest` and `node tests/ui_check.js`
 
@@ -74,7 +73,7 @@ Tests: `.venv/bin/python -m pytest` and `node tests/ui_check.js`
 
 ## Deploying
 
-Set `ANTHROPIC_API_KEY` in the host's secret store. The LLM endpoints are limited to 30 calls per IP per hour and 200 a day in total, in memory; also set a spending limit on the key. Behind a proxy, set `FORWARDED_ALLOW_IPS` to the proxy's addresses so the limit sees real client IPs. Don't use `*`: visitors could then fake their IP.
+No API key is needed while the Claude features are off. Once they're on, set `ANTHROPIC_API_KEY` in the host's secret store. The LLM endpoints are limited to 30 calls per IP per hour and 200 a day in total, in memory; also set a spending limit on the key. Behind a proxy, set `FORWARDED_ALLOW_IPS` to the proxy's addresses so the limit sees real client IPs. Don't use `*`: visitors could then fake their IP.
 
 ## Next
 

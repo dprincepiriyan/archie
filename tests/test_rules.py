@@ -122,6 +122,7 @@ def test_traffic_and_disk_are_always_charged():  # 60,000 GB a month sent
 
 @pytest.fixture
 def calls(monkeypatch):
+    monkeypatch.setattr(main, "LLM_ENABLED", True)
     monkeypatch.setattr(main, "_calls", [])
     monkeypatch.setattr(llm, "details", lambda *_: {})
     return lambda: TestClient(main.app).post("/api/details", json={}).status_code
@@ -140,6 +141,7 @@ def test_daily_limit_covers_all_ips(calls, monkeypatch):
 
 
 def test_unusable_claude_answer_is_a_clear_error(monkeypatch):
+    monkeypatch.setattr(main, "LLM_ENABLED", True)
     def parse(**_):
         return Analysis.model_validate_json('{"features": {')
     monkeypatch.setattr(llm, "_client", lambda: SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse))))
@@ -160,3 +162,13 @@ def test_oversized_request_is_rejected():
     assert [size(900_000), size(main.MAX_BODY)] == [200, 413]
     chunks = (b"a" * 100_000 for _ in range(20))  # streamed, so no Content-Length
     assert c.post("/api/design", content=chunks, headers={"Content-Type": "application/json"}).status_code == 413
+
+
+def test_claude_is_off_even_with_a_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setattr(llm, "_client", lambda: pytest.fail("called Claude"))
+    c = TestClient(main.app)
+    for path in ("/api/analyze", "/api/details"):
+        r = c.post(path, json={"description": "a todo app for teams"})
+        assert r.status_code == 503 and "switched off" in r.json()["detail"]
+    assert c.post("/api/design", json={}).status_code == 200

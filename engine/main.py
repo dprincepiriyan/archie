@@ -17,6 +17,7 @@ app = FastAPI(title="Archie", description="System design sized to your numbers."
 MAX_BODY = 1_000_000  # bytes; a design with a full plan is well under this
 app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_BODY)
 
+LLM_ENABLED = False  # off for now: no Claude calls, even if an API key is set
 LLM_CALLS_PER_HOUR = 30  # per IP
 LLM_CALLS_PER_DAY = 200  # all visitors together: this is what caps the bill
 _calls: list[tuple[float, str]] = []
@@ -24,6 +25,8 @@ _calls_lock = Lock()
 
 
 def _limit(request: Request) -> None:
+    if not LLM_ENABLED:
+        raise HTTPException(503, "Claude features are switched off for now. The architecture, costs and prompt still work.")
     # shortcut: in-memory limits, reset on restart and aren't shared between processes; move to Redis when running more than one
     ip = request.client.host if request.client else "unknown"
     now = time.time()
