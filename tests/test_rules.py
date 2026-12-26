@@ -186,7 +186,8 @@ def test_claude_calls_at_once_are_capped(calls, monkeypatch):
     monkeypatch.setattr(main, "_slots", slots)
     assert [calls(), calls()] == [200, 200]  # each call gives its slot back
     slots.acquire()
-    assert calls() == 503
+    used = len(main._calls)
+    assert calls() == 503 and len(main._calls) == used  # refused, so not counted
     slots.release()
 
     def fail(*_):

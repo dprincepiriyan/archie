@@ -40,10 +40,11 @@ def _limit(request: Request) -> None:
         _calls.append((now, ip))
 
 
-def _call(fn, *args):
+def _call(request: Request, fn, *args):
     if not _slots.acquire(blocking=False):
         raise HTTPException(503, "Archie is busy with other people's plans. Try again in a minute.")
     try:
+        _limit(request)  # after taking a slot, so a busy refusal doesn't use up the allowance
         return fn(*args)
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
@@ -72,15 +73,13 @@ def design(req: DesignRequest):
 
 @app.post("/api/analyze")
 def analyze(req: AnalyzeRequest, request: Request):
-    _limit(request)
-    return _call(llm.analyze, req)
+    return _call(request, llm.analyze, req)
 
 
 @app.post("/api/details")
 def details(req: DesignRequest, request: Request):
-    _limit(request)
     d = rules.design(req.requirements, req.features, req.mode, req.current)
-    return _call(llm.details, req, d)
+    return _call(request, llm.details, req, d)
 
 
 class Web(StaticFiles):
