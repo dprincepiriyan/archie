@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b5f66,#9db3a6);--line:light-dark(#e3e6e8,#1d3328);--mist:light-dark(#eafaf2,#0d2219);--card:light-dark(#fff,#0a1a12);--acc:#00a862;--warn:#e5484d}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b5f66,#9db3a6);--line:light-dark(#e3e6e8,#1d3328);--mist:light-dark(#eafaf2,#0d2219);--card:light-dark(#fff,#0a1a12);--acc:light-dark(#007a47,#00a862);--fill:#007a47;--warn:#e5484d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h2,h3,.brand b,.band b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.1;margin:0}
@@ -7,7 +7,7 @@ header{max-width:1280px;margin:auto;padding:20px;display:flex;justify-content:sp
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.brand b{font-size:36px}.brand span{color:var(--mute)}
 .modes{display:flex;border:1px solid var(--line);border-radius:10px;padding:3px}
 .modes button{background:transparent;color:var(--ink);min-width:96px}
-.modes button[aria-checked=true]{background:var(--acc);color:#fff}
+.modes button[aria-checked=true]{background:var(--fill);color:#fff}
 main{max-width:1280px;margin:auto;padding:0 20px 80px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;gap:14px;align-content:start}
@@ -19,7 +19,7 @@ fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}l
 .checks input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
 input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-height:44px;width:100%}
 textarea{resize:vertical}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--fill);color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -29,7 +29,7 @@ form p{margin:0}
 body:not([data-llm=true]) .llm{display:none}
 .note{color:var(--mute);font-size:14px}
 ul{margin:0;padding-left:20px}li{margin:3px 0}
-.band{background:var(--acc);color:#fff;border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
+.band{background:var(--fill);color:#fff;border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
 .band div{display:grid}.band b{font-size:clamp(24px,3vw,34px)}.band span{font-size:13px;opacity:.9}
 #out>.growth{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .growth output{color:var(--acc);font:700 22px "Space Grotesk",Inter,sans-serif}
