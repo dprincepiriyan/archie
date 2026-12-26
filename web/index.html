@@ -20,7 +20,8 @@
 <main>
   <form id="f" autocomplete="off">
     <label><span id="descLabel">What are you building?</span>
-      <textarea id="description" rows="5" maxlength="4000"></textarea></label>
+      <textarea id="description" rows="5" maxlength="4000" aria-describedby="descHint"></textarea></label>
+    <p id="descHint" class="note">This goes into your prompt. The design comes from the numbers and features below.</p>
     <label class="cto">Your current stack and pain points
       <textarea id="current_stack" rows="3" maxlength="2000" placeholder="Django on EC2, one Postgres, no cache. Checkout is slow at peak."></textarea></label>
     <button type="button" id="analyze" class="llm">Read my description</button>
