@@ -129,7 +129,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
 
     # --- Reliability (R15-R16) ---
     if r.uptime >= 99.9:
-        add("multi_az", f"{r.uptime:g}% allows {m.downtime_min_month:.1f} min of downtime a month: run in at least 2 availability zones with automatic database failover and health checks.",
+        add("multi_az", f"{r.uptime:g}% allows {m.downtime_min_month:.1f} min of downtime a month: run in at least 2 availability zones with automatic database failover and health checks. The cost is in the servers and database.",
             "R15")
     if r.uptime >= 99.99:
         core = sum(c.monthly_usd for c in comps if c.layer in ("Compute", "Data", "Speed"))
@@ -142,7 +142,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
 
     # --- Business and security (R18) ---
     if f.payments:
-        add("payments", "The provider holds card data, so your servers stay out of PCI scope.", "R18", 0,
+        add("payments", "The provider holds card data, so your servers stay out of PCI scope. It charges a fee on every payment, which isn't in this estimate.", "R18", 0,
             product="Razorpay" if re.search(r"\bindia\b", f.region, re.I) else None)
     if f.health_data:
         warnings.append(f"R18: health data. Use only HIPAA-eligible services, sign a BAA with your cloud provider, encrypt at rest and in transit, and audit-log every access.")

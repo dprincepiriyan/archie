@@ -120,7 +120,7 @@ function render(d, had) {
   d.components.forEach(c => (layers[c.layer] ??= []).push(c));
   $('arch').innerHTML = Object.entries(layers).map(([l, cs]) => `<div class="layer"><h3>${esc(l)}</h3><div class="boxes">${cs.map(c =>
     `<div class="box${had && !had.includes(c.key) ? ' new' : ''}"><h3>${esc(c.name)}</h3><span class="chips"><span class="chip">${esc(c.product)}</span></span><p>${esc(c.why)}</p>
-     <div class="meta"><span>${esc(c.rule === 'base' ? 'always' : c.rule)}</span><span>${c.monthly_usd ? usd(c.monthly_usd) + '/mo' : 'free tier'}</span></div></div>`).join('')}</div></div>`).join('');
+     <div class="meta"><span>${esc(c.rule === 'base' ? 'always' : c.rule)}</span><span>${c.monthly_usd ? usd(c.monthly_usd) + '/mo' : 'no fixed cost'}</span></div></div>`).join('')}</div></div>`).join('');
 
   const paid = d.components.filter(c => c.monthly_usd >= 1).sort((a, b) => b.monthly_usd - a.monthly_usd);
   const max = Math.max(m.budget, d.total_usd, 1);
