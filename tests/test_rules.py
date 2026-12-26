@@ -199,3 +199,10 @@ def test_claude_calls_at_once_are_capped(calls, monkeypatch):
 def test_standby_region_copies_the_same_database(cloud, database):
     c = {x.key: x.product for x in design(req(uptime=99.99, cloud=cloud), Features()).components}
     assert database in c["postgres"] and database in c["multi_region"]
+
+
+def test_azure_login_switches_past_the_free_tier():
+    auth = lambda dau: next(c for c in design(req(dau=dau, cloud="azure"), Features()).components if c.key == "auth")
+    assert (auth(16_000).product, auth(16_000).monthly_usd) == ("Microsoft Entra External ID", 0)
+    big = auth(1_000_000)
+    assert (big.product, big.monthly_usd) == ("Supabase Auth", 25 + 2_900_000 * 0.00325) and "$88,500" in big.why

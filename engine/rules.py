@@ -151,8 +151,13 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
 
     # --- Always included ---
     mau = r.dau * 3
-    add("auth", f"Managed sign-up, login and MFA for about {mau:,} monthly users (3× daily); never store passwords yourself.", "base",
-        tiered(mau, P["auth_tiers"][cloud]))
+    auth_why, auth_cost, auth_product = "", tiered(mau, P["auth_tiers"][cloud]), None
+    if cloud == "azure" and mau > 50_000:  # past Entra's free tier, its price is several times everyone else's
+        auth_why = f" Microsoft Entra External ID would cost about ${auth_cost:,.0f} a month at this size."
+        auth_cost = P["supabase_auth"]["base"] + tiered(mau, P["supabase_auth"]["tiers"])
+        auth_product = "Supabase Auth"
+    add("auth", f"Managed sign-up, login and MFA for about {mau:,} monthly users (3× daily); never store passwords yourself.{auth_why}",
+        "base", auth_cost, product=auth_product)
     add("monitoring", f"Alerts when p95 passes {r.p95_ms} ms or errors rise; error tracking with stack traces.", "base",
         P["monitoring_base"] + peak * P["monitoring_per_rps"])
     add("ci_cd", "Tests and deploys on every merge, with one-click rollback.", "base")

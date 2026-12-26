@@ -33,6 +33,7 @@
       "gcp": [[50000, 0.0055], [100000, 0.0046], [1000000, 0.0032], [10000000, 0.0025]],
       "azure": [[50000, 0.03]]
     },
+    "supabase_auth": {"base": 25, "tiers": [[100000, 0.00325]]},
     "monitoring_base": 30,
     "monitoring_per_rps": 0.1,
     "secrets": 5
@@ -96,7 +97,7 @@
       "cheaper": "Provider fees scale with revenue, not infrastructure."},
     "auth": {"name": "Authentication", "layer": "Security",
       "products": {"aws": "Amazon Cognito (Lite plan)", "gcp": "Firebase Authentication with Identity Platform", "azure": "Microsoft Entra External ID"},
-      "cheaper": "Compare Supabase Auth's per-user price, or self-host Keycloak: no per-user fee, but your team has to run it."},
+      "cheaper": "Compare other providers' per-user prices, or self-host Keycloak: no per-user fee, but your team has to run it."},
     "monitoring": {"name": "Monitoring + error tracking", "layer": "Ops",
       "products": {"aws": "CloudWatch + Sentry", "gcp": "Cloud Monitoring + Sentry", "azure": "Azure Monitor + Sentry"},
       "cheaper": "Sample traces and keep logs for fewer days."},
