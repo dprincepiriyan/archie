@@ -19,7 +19,7 @@ def handoff(req: DesignRequest, d: Design) -> str:
         "", "## Requirements",
         f"- {r.dau:,} daily active users, {r.req_per_user} requests per user per day",
         f"- Peak {m.peak_rps:,.0f} req/s ({m.peak_reads:,.0f} reads / {m.peak_writes:,.0f} writes), average {m.avg_rps:,.1f} req/s",
-        f"- p95 latency under {r.p95_ms} ms; uptime {r.uptime:g}% ({m.downtime_min_month:.0f} min downtime a month)",
+        f"- p95 latency under {r.p95_ms} ms; uptime {r.uptime:g}% ({m.downtime_min_month:.1f} min downtime a month)",
         f"- About {m.storage_gb_year:,.0f} GB of new data in year 1",
         f"- Team of {r.team_size}; cloud: {r.cloud.upper()}",
         (f"- Infrastructure budget ${m.budget:,.0f}/month" if m.budget else "- No infrastructure budget set")

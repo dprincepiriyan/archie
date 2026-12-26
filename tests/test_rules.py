@@ -172,3 +172,10 @@ def test_claude_is_off_even_with_a_key(monkeypatch):
         r = c.post(path, json={"description": "a todo app for teams"})
         assert r.status_code == 503 and "switched off" in r.json()["detail"]
     assert c.post("/api/design", json={}).json()["llm"] is False  # the page hides what needs Claude
+
+
+def test_tiny_downtime_is_not_rounded_to_zero():
+    r = DesignRequest(requirements=req(uptime=99.999))
+    d = design(r.requirements, r.features)
+    assert "0.4 min of downtime" in next(c.why for c in d.components if c.key == "multi_az")
+    assert "0.4 min downtime" in handoff(r, d)

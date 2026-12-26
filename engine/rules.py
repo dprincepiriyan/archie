@@ -129,7 +129,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
 
     # --- Reliability (R15-R16) ---
     if r.uptime >= 99.9:
-        add("multi_az", f"{r.uptime:g}% allows {m.downtime_min_month:.0f} min of downtime a month: run in at least 2 availability zones with automatic database failover and health checks.",
+        add("multi_az", f"{r.uptime:g}% allows {m.downtime_min_month:.1f} min of downtime a month: run in at least 2 availability zones with automatic database failover and health checks.",
             "R15")
     if r.uptime >= 99.99:
         core = sum(c.monthly_usd for c in comps if c.layer in ("Compute", "Data", "Speed"))
