@@ -31,15 +31,15 @@ Claude doesn't decide the architecture: **the rules do**. That keeps results con
 | # | When | Then |
 |---|---|---|
 | R1 | Peak < 50 req/s, team ≤ 3 | One managed app platform |
-| R2 | Peak 50–2,000 req/s | Load balancer + ≥ 2 autoscaling app servers |
+| R2 | Peak 50–2,000 req/s, or a smaller peak with a team > 3 | Load balancer + ≥ 2 autoscaling app servers |
 | R3 | Peak > 2,000 req/s | Container orchestration (Kubernetes only if team ≥ 8) |
-| R4 | Peak ≥ 10× average | Serverless, or aggressive autoscaling |
+| R4 | Peak ≥ 10× average | Serverless instead of R1 or R2; aggressive autoscaling on top of R3 |
 | R5 | Always | Managed Postgres (standby at ≥ 99.9%) |
 | R6 | Writes > 1,000/s | Write-scalable database for hot paths |
 | R7 | Reads > 5× writes and > 300/s | Read replicas |
 | R8 | DB data > 2 TB/year | Partitioning + archive |
 | R9 | Files or media | Object storage + signed URLs |
-| R10 | p95 < 200 ms or reads > 10× writes | Redis cache |
+| R10 | Reads > 50/s, and p95 < 200 ms or reads > 10× writes | Redis cache |
 | R11 | Global users or media | CDN |
 | R12 | Search | Postgres full-text, then a search engine past 200 reads/s |
 | R13 | Background work or payments | Queue + workers |
