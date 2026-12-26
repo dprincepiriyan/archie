@@ -215,3 +215,7 @@ def test_browsers_revalidate_the_page_and_script():
         assert r.headers["cache-control"] == "no-cache"
         again = c.get(path, headers={"If-None-Match": r.headers["etag"]})
         assert again.status_code == 304 and again.headers["cache-control"] == "no-cache"
+
+
+def test_missing_number_is_rejected():
+    assert TestClient(main.app).post("/api/design", json={"requirements": {"read_write_ratio": None}}).status_code == 422

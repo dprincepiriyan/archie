@@ -31,6 +31,9 @@ const type=(id,v)=>{get(id).value=v;get('f').h.input({target:get(id)})}, tick=()
  const state=()=>JSON.parse(store.archie);
  let w=get('plan').h.click(); await tick(); finish(); await w; assert.equal(state().details.summary,'the plan'); assert.equal(state().stale,false);
  w=get('plan').h.click(); await tick(); type('dau','900000'); finish(); await w; assert.equal(state().stale,true);
+ // an empty box is missing, not zero, except MRR
+ type('read_write_ratio',''); type('mrr',''); await tick(); q=sent.at(-1)[1]; assert.equal(q.requirements.read_write_ratio,null); assert.equal(q.requirements.mrr,0);
+ type('read_write_ratio','10');
  assert.equal(get('status').textContent,''); assert.equal(get('analyzeStatus').textContent,'');
  // an error shows next to the button that caused it
  failing=true; await get('analyze').h.click(); assert.equal(get('analyzeStatus').textContent,'no credentials'); assert.equal(get('status').textContent,''); // with Claude off, the page hides its features and leaves CTO mode

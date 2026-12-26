@@ -37,7 +37,7 @@ function fill() {
 
 function read() {
   S.description = $('description').value; S.current_stack = $('current_stack').value;
-  REQ.forEach(k => { const e = $(k); S.requirements[k] = e.type === 'number' ? +e.value : e.value; });
+  REQ.forEach(k => { const e = $(k); S.requirements[k] = e.type !== 'number' ? e.value : e.value === '' && k !== 'mrr' ? null : +e.value; }); // null is rejected; no MRR just means none yet
   Object.keys(FEAT).forEach(k => S.features[k] = $(k).checked);
   S.features.region = $('region').value;
 }
@@ -45,7 +45,7 @@ function read() {
 async function post(path, body) {
   const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Check the numbers: one of them is out of range.');
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Check the numbers: one of them is empty, out of range, or should be a whole number.');
   return j;
 }
 const payload = () => ({mode:S.mode, description:S.description, current_stack:S.current_stack,
@@ -88,7 +88,7 @@ async function preview() {
     do {
       mine = seq; v = $('growth').value;
       const r = S.requirements, dau = +(10 ** v).toPrecision(2);
-      const {design} = await post('/api/design', {...payload(), requirements:{...r, dau, mrr:Math.min(1e10, r.mrr * dau / r.dau)}});
+      const {design} = await post('/api/design', {...payload(), requirements:{...r, dau, mrr:Math.min(1e10, r.mrr * dau / (r.dau || dau))}});
       if (growing && mine === seq) renderGrowth(design, dau);
     } while (growing && (mine !== seq || v !== $('growth').value));
   } catch (e) { if (growing) showError(e); } finally { inflight = false; }
