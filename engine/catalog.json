@@ -104,7 +104,6 @@
     "secrets": {"name": "Secrets manager", "layer": "Security",
       "products": {"aws": "AWS Secrets Manager", "gcp": "Secret Manager", "azure": "Azure Key Vault"}},
     "backups": {"name": "Automated backups", "layer": "Reliability",
-      "products": {"aws": "AWS Backup", "gcp": "Cloud SQL automated backups", "azure": "Azure Backup"},
-      "cheaper": "Keep backups for fewer days."}
+      "products": {"aws": "AWS Backup", "gcp": "Cloud SQL automated backups", "azure": "Azure Backup"}}
   }
 }
