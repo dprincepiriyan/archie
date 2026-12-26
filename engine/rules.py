@@ -170,7 +170,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
     if m.budget and total > m.budget:
         big = max(comps, key=lambda c: c.monthly_usd)
         warnings.append(f"R17: estimated ${total:,.0f}/month is over the ${m.budget:,.0f} budget. Biggest item: {big.name} "
-                        f"(${big.monthly_usd:,.0f}). {CATALOG['components'][big.key]['cheaper']}")
+                        f"(${big.monthly_usd:,.0f}). {CATALOG['components'][big.key].get('cheaper', '')}")
 
     d = Design(metrics=m, components=comps, warnings=warnings, total_usd=total)
     if mode == "cto":
