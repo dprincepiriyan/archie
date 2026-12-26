@@ -193,3 +193,9 @@ def test_claude_calls_at_once_are_capped(calls, monkeypatch):
         raise llm.LLMError("x")
     monkeypatch.setattr(llm, "details", fail)
     assert [calls(), calls()] == [502, 502]  # and so does a failed one
+
+
+@pytest.mark.parametrize("cloud, database", [("aws", "RDS"), ("gcp", "Cloud SQL"), ("azure", "PostgreSQL")])
+def test_standby_region_copies_the_same_database(cloud, database):
+    c = {x.key: x.product for x in design(req(uptime=99.99, cloud=cloud), Features()).components}
+    assert database in c["postgres"] and database in c["multi_region"]

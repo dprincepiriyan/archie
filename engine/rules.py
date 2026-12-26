@@ -133,7 +133,7 @@ def design(r: Requirements, f: Features, mode: Mode = "founder", current: list[K
             "R15")
     if r.uptime >= 99.99:
         core = sum(c.monthly_usd for c in comps if c.layer in ("Compute", "Data", "Speed"))
-        add("multi_region", f"{r.uptime:g}% allows only {m.downtime_min_month:.1f} min a month, less than a regional outage: run active in 2 regions with replicated data. Expensive.",
+        add("multi_region", f"{r.uptime:g}% allows only {m.downtime_min_month:.1f} min a month, less than a regional outage: keep a running copy in a second region with a live database replica. Script and rehearse the failover, because switching by hand takes longer than that. Expensive.",
             "R16", core * 0.8)
 
     if not has_cdn:  # no CDN to bill the traffic to: it leaves through the front door, always the first component

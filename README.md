@@ -45,7 +45,7 @@ Claude doesn't decide the architecture: **the rules do**. That keeps results con
 | R13 | Background work or payments | Queue + workers |
 | R14 | Realtime | WebSockets + pub/sub |
 | R15 | Uptime ≥ 99.9% | Multi-AZ + automatic failover |
-| R16 | Uptime ≥ 99.99% | Multi-region active-active |
+| R16 | Uptime ≥ 99.99% | Standby region with a live database replica |
 | R17 | Cost > budget | Warning + the cheapest fix for the biggest item |
 | R18 | Payments / health data / EU users | Payment provider (PCI), HIPAA, GDPR guidance |
 
