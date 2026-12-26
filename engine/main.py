@@ -1,7 +1,7 @@
 """Archie API: /api/design is instant (rules only); /api/analyze and /api/details call Claude."""
 import time
 from pathlib import Path
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
 import anthropic
 from fastapi import FastAPI, HTTPException, Request
@@ -22,6 +22,7 @@ LLM_CALLS_PER_HOUR = 30  # per IP
 LLM_CALLS_PER_DAY = 200  # all visitors together: this is what caps the bill
 _calls: list[tuple[float, str]] = []
 _calls_lock = Lock()
+_slots = BoundedSemaphore(10)  # Claude calls at once; the rest of the ~40 worker threads stay free for /api/design
 
 
 def _limit(request: Request) -> None:
@@ -40,6 +41,8 @@ def _limit(request: Request) -> None:
 
 
 def _call(fn, *args):
+    if not _slots.acquire(blocking=False):
+        raise HTTPException(503, "Archie is busy with other people's plans. Try again in a minute.")
     try:
         return fn(*args)
     except llm.LLMError as e:
@@ -57,6 +60,8 @@ def _call(fn, *args):
         if "authentication" not in str(e):
             raise
         raise HTTPException(500, "The server has no Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.")
+    finally:
+        _slots.release()
 
 
 @app.post("/api/design")

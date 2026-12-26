@@ -179,3 +179,17 @@ def test_tiny_downtime_is_not_rounded_to_zero():
     d = design(r.requirements, r.features)
     assert "0.4 min of downtime" in next(c.why for c in d.components if c.key == "multi_az")
     assert "0.4 min downtime" in handoff(r, d)
+
+
+def test_claude_calls_at_once_are_capped(calls, monkeypatch):
+    slots = main.BoundedSemaphore(1)
+    monkeypatch.setattr(main, "_slots", slots)
+    assert [calls(), calls()] == [200, 200]  # each call gives its slot back
+    slots.acquire()
+    assert calls() == 503
+    slots.release()
+
+    def fail(*_):
+        raise llm.LLMError("x")
+    monkeypatch.setattr(llm, "details", fail)
+    assert [calls(), calls()] == [502, 502]  # and so does a failed one
