@@ -65,7 +65,7 @@ async function refresh() {
     $('prompt').textContent = prompt;
   } catch (e) { if (mine === seq) showError(e); }
 }
-const showError = e => $('warnings').innerHTML = `<li>${esc(e.message)}</li>`;
+const showError = e => $('warnings').innerHTML = `<li role="alert">${esc(e.message)}</li>`;
 
 const users = n => n.toLocaleString('en-US') + ' daily users';
 function label(text) { $('growthLabel').textContent = text; $('growth').setAttribute('aria-valuetext', text); }
