@@ -61,4 +61,3 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:start;
 code{overflow-wrap:anywhere}
 .stale{color:var(--warn)}
 #prompt{background:var(--mist);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-height:480px;overflow:auto}
-@media(prefers-reduced-motion:no-preference){.box{transition:background .2s}}
