@@ -206,3 +206,12 @@ def test_azure_login_switches_past_the_free_tier():
     assert (auth(16_000).product, auth(16_000).monthly_usd) == ("Microsoft Entra External ID", 0)
     big = auth(1_000_000)
     assert (big.product, big.monthly_usd) == ("Supabase Auth", 25 + 2_900_000 * 0.00325) and "$88,500" in big.why
+
+
+def test_browsers_revalidate_the_page_and_script():
+    c = TestClient(main.app)
+    for path in ("/", "/app.js"):
+        r = c.get(path)
+        assert r.headers["cache-control"] == "no-cache"
+        again = c.get(path, headers={"If-None-Match": r.headers["etag"]})
+        assert again.status_code == 304 and again.headers["cache-control"] == "no-cache"

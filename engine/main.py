@@ -83,4 +83,12 @@ def details(req: DesignRequest, request: Request):
     return _call(llm.details, req, d)
 
 
-app.mount("/", StaticFiles(directory=Path(__file__).parent.parent / "web", html=True), name="web")
+class Web(StaticFiles):
+    """Without Cache-Control, browsers guess, and can mix an old page with a new script."""
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"  # keep a copy, but check it's current each time
+        return response
+
+
+app.mount("/", Web(directory=Path(__file__).parent.parent / "web", html=True), name="web")
